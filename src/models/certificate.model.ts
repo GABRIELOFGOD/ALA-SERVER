@@ -6,6 +6,7 @@ export interface ICertificateRequest {
   course: ObjectId;
   quizScore: number;
   status: CertStatus;
+  certNumber?: string;
   requestedAt: Date;
   resolvedAt?: Date;
   cloudinaryUrl?: string;   // PDF stored on Cloudinary
@@ -20,6 +21,7 @@ const certSchema = new mongoose.Schema<ICertificateDocument>({
   course:        { type: mongoose.Schema.Types.ObjectId, ref: "Course", required: true },
   quizScore:     { type: Number, default: 0 },
   status:        { type: String, enum: ["pending","approved","rejected"], default: "pending" },
+  certNumber:    { type: String },
   requestedAt:   { type: Date, default: Date.now },
   resolvedAt:    { type: Date },
   cloudinaryUrl: { type: String },

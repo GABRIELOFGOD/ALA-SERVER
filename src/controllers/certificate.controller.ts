@@ -59,11 +59,15 @@ async function getPdfBuffer(cert: any): Promise<Buffer | null> {
   }
   // Fallback: regenerate
   try {
+    const certNumber = `AILA-${new Date().getFullYear()}-${(cert._id as string).toString().slice(-6).toUpperCase()}`;
+
     return await generateCertificatePDF({
       recipientName: cert.user.name,
       courseTitle:   cert.course.title,
+      courseId:      (cert.course._id as any).toString(),
       quizScore:     cert.quizScore,
-      issueDate:     cert.resolvedAt || new Date()
+      issueDate:     new Date(),
+      certNumber
     });
   } catch (e) {
     console.error("PDF regeneration failed:", e);
@@ -118,6 +122,8 @@ export const emailCertificate = async (req: Request, res: Response) => {
   } catch (error) { return errorServer({ status: 500, res, error }); }
 };
 
+export const generateCertificate = async (req: Request, res: Response) => {}
+
 // ── Admin: All cert requests ──────────────────────────────────
 export const getAllCertRequests = async (_req: Request, res: Response) => {
   try {
@@ -143,11 +149,15 @@ export const resolveCertRequest = async (req: Request, res: Response) => {
 
     if (status === "approved") {
       // 1. Generate PDF
+      const certNumber = `AILA-${new Date().getFullYear()}-${certReq._id.toString().slice(-6).toUpperCase()}`;
+
       const pdfBuffer = await generateCertificatePDF({
         recipientName: certReq.user.name,
         courseTitle:   certReq.course.title,
+        courseId:      (certReq.course._id as any).toString(),
         quizScore:     certReq.quizScore,
-        issueDate:     new Date()
+        issueDate:     new Date(),
+        certNumber
       });
 
       // 2. Save locally (primary)
@@ -163,6 +173,7 @@ export const resolveCertRequest = async (req: Request, res: Response) => {
       catch (e) { console.warn("Cloudinary upload failed:", e); }
 
       certReq.status        = "approved";
+      certReq.certNumber = certNumber;
       certReq.resolvedAt    = new Date();
       certReq.localPath     = localPath;
       certReq.cloudinaryUrl = cloudinaryUrl;
@@ -198,11 +209,15 @@ export const selApproveCert = async (requestId: string, res: Response) => {
 
     if (status === "approved") {
       // 1. Generate PDF
+      const certNumber = `AILA-${new Date().getFullYear()}-${certReq._id.toString().slice(-6).toUpperCase()}`;
+
       const pdfBuffer = await generateCertificatePDF({
         recipientName: certReq.user.name,
         courseTitle:   certReq.course.title,
+        courseId:      (certReq.course._id as any).toString(),
         quizScore:     certReq.quizScore,
-        issueDate:     new Date()
+        issueDate:     new Date(),
+        certNumber
       });
 
       // 2. Save locally (primary)
@@ -218,6 +233,7 @@ export const selApproveCert = async (requestId: string, res: Response) => {
       catch (e) { console.warn("Cloudinary upload failed:", e); }
 
       certReq.status        = "approved";
+      certReq.certNumber = certNumber;
       certReq.resolvedAt    = new Date();
       certReq.localPath     = localPath;
       certReq.cloudinaryUrl = cloudinaryUrl;

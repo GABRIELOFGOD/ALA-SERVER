@@ -27,7 +27,7 @@ app.use("/public", express.static(path.join(process.cwd(), "public")));
 const PORT = process.env.PORT || 4400;
 connectDB(process.env.MONGODB_URI!);
 
-app.get("/", (_req: Request, res: Response) => res.json({ message: "AI Literacy Africa API v2" }));
+app.get("/", (_req: Request, res: Response) => res.json({ message: "AI Literacy Africa API" }));
 
 app.use("/api/users",        userRouter);
 app.use("/api/course",       courseRouter);
