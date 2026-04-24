@@ -5,7 +5,8 @@ import {
   getCourseQuiz, getModuleQuiz, adminGetModuleQuizzes,
   submitQuiz, submitModuleQuiz,
   getMyAttempts, getMyModuleAttempt, emailQuizScore,
-  adminGetAttempts, adminGetModuleAttempts, adminGetCourseModuleAttempts
+  adminGetAttempts, adminGetModuleAttempts, adminGetCourseModuleAttempts,
+  adminGetCourseQuizzes
 } from "../controllers/quiz.controller";
 import { getUserMiddleware, adminMiddleware } from "../middleware/user.middleware";
 
@@ -17,6 +18,7 @@ router.get("/module/:moduleId",  getModuleQuiz);
 
 // Admin — quiz management
 router.get("/admin/module/:moduleId",              adminMiddleware, adminGetModuleQuizzes);
+router.get("/admin/course/:courseId", adminMiddleware, adminGetCourseQuizzes);
 router.get("/admin/attempts/quiz/:quizId",         adminMiddleware, adminGetAttempts);
 router.get("/admin/attempts/module/:moduleId",     adminMiddleware, adminGetModuleAttempts);
 router.get("/admin/attempts/course/:courseId",     adminMiddleware, adminGetCourseModuleAttempts);

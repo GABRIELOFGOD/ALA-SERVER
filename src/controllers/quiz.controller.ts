@@ -146,7 +146,7 @@ export const getCourseQuiz = async (req: Request, res: Response) => {
 // ── Public: Get module text quizzes ──────────────────────────
 export const getModuleQuiz = async (req: Request, res: Response) => {
   try {
-    const quizzes = await Quiz.find({ module: req.params.moduleId, type: "text", isPublished: true } as any).lean();
+    const quizzes = await Quiz.find({ module: req.params.moduleId, isPublished: true } as any).lean();
     // For text quizzes, only send question text (no options/answers)
     const safe = quizzes.map(quiz => ({
       ...quiz,
@@ -302,5 +302,13 @@ export const adminGetAttempts = async (req: Request, res: Response) => {
     const attempts = await QuizAttempt.find({ quiz: req.params.quizId } as any)
       .populate("user", "name email").sort({ completedAt: -1 }).lean();
     return res.json({ data: attempts });
+  } catch (error) { return errorServer({ status: 500, res, error }); }
+};
+
+// ── Admin: Get course-level quiz (full data, with isCorrect) ─
+export const adminGetCourseQuizzes = async (req: Request, res: Response) => {
+  try {
+    const quizzes = await Quiz.find({ course: req.params.courseId, module: null } as any).lean();
+    return res.json({ data: quizzes });
   } catch (error) { return errorServer({ status: 500, res, error }); }
 };

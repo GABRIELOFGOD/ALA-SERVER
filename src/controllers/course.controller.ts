@@ -131,7 +131,9 @@ export const getAllCourses = async (_req: Request, res: Response) => {
 
 export const getCourse = async (req: Request, res: Response) => {
   try {
-    const course = await Course.findById(req.params.courseId).populate("modules").lean();
+    const course = await Course.findById(req.params.courseId)
+      .populate({ path: "modules", options: { sort: { order: 1 } } })
+      .lean();
     if (!course) return errorServer({ status: 404, res, message: "Course not found" });
     return res.json({ data: course });
   } catch (error) { return errorServer({ status: 500, res, error }); }
